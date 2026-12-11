@@ -128,36 +128,13 @@ function Hero() {
   )
 }
 
-/* TRUST BAR — generic descriptors, no real named companies */
-function TrustBar() {
-  const clients = [
-    'TIER-1 FMCG MANUFACTURER',
-    'STATE POLLUTION CONTROL BOARD',
-    'NATIONAL LOGISTICS CARRIER',
-    'MUNICIPAL CORPORATION',
-    'GLOBAL AUTOMOTIVE OEM',
-    'INDIAN ELECTRONICS OEM',
-    'TEXTILES CONGLOMERATE',
-    'SOVEREIGN INFRA FUND',
-    'PORT AUTHORITY',
-    'PSU ENERGY MAJOR',
-  ]
-  return (
-    <section className="py-16 border-t border-hairline overflow-hidden">
-      <div className="container mb-8 flex items-center justify-between">
-        <div className="font-mono2 text-[10px] tracking-[0.35em] uppercase text-bone/50">Trusted counsel to</div>
-        <div className="font-mono2 text-[10px] tracking-[0.35em] uppercase text-bone/50">Anonymised until client consent — 12+ Indian states</div>
-      </div>
-      <div className="flex gap-16 animate-ticker whitespace-nowrap font-editorial text-2xl md:text-3xl text-bone/40">
-        {[...clients, ...clients].map((c, i) => (
-          <span key={i} className="hover:text-bone transition-colors">{c}</span>
-        ))}
-      </div>
-    </section>
-  )
-}
+/* The "Trusted counsel to" marquee that used to sit here has been removed.
+   About Us now flows straight into Services, each carrying its own single
+   `border-t border-hairline`, so there is no double rule or leftover gap.
+   `animate-ticker` is deliberately left in tailwind.config.js — the
+   Credentials section still uses it. */
 
-/* SERVICES — six real services, shared with the HeroOrbit hover-cards via servicesData.js */
+/* SERVICES — five real services, shared with the HeroOrbit hover-cards via servicesData.js */
 function Services() {
   return (
     <section id="services" className="py-28 md:py-36 border-t border-hairline">
@@ -170,22 +147,33 @@ function Services() {
           </div>
           <div className="col-span-12 md:col-span-8">
             <h2 className="font-editorial text-display-xl font-semibold text-balance">
-              Six disciplines. <span className="text-bone/50 italic">One integrated engagement model.</span>
+              Five disciplines. <span className="text-bone/50 italic">One integrated engagement model.</span>
             </h2>
           </div>
         </div>
-        <div className="grid grid-cols-12 gap-px bg-hairline border border-hairline rounded-lg overflow-hidden">
-          {SERVICES.map((s) => (<ServiceCard key={s.n} s={s} />))}
+        {/* A 6-track grid, not 12: five cards can't fill a 3-up grid without a
+            hole, so desktop runs 3 × (2 cols) on row one and 2 × (3 cols) on
+            row two — both rows exactly 6. At md the fifth card goes full-width
+            so there's no empty cell there either; below md everything stacks. */}
+        <div className="grid grid-cols-6 gap-px bg-hairline border border-hairline rounded-lg overflow-hidden">
+          {SERVICES.map((s, i) => (<ServiceCard key={s.n} s={s} i={i} />))}
         </div>
       </div>
     </section>
   )
 }
-function ServiceCard({ s }) {
+const CARD_SPAN = [
+  'col-span-6 md:col-span-3 lg:col-span-2',
+  'col-span-6 md:col-span-3 lg:col-span-2',
+  'col-span-6 md:col-span-3 lg:col-span-2',
+  'col-span-6 md:col-span-3 lg:col-span-3',
+  'col-span-6 md:col-span-6 lg:col-span-3',
+]
+function ServiceCard({ s, i }) {
   const [hover, setHover] = useState(false)
   return (
     <motion.div onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
-      className="col-span-12 md:col-span-6 lg:col-span-4 bg-pine p-8 md:p-10 group cursor-pointer relative overflow-hidden min-h-[280px] flex flex-col justify-between">
+      className={`${CARD_SPAN[i] || 'col-span-6 md:col-span-3 lg:col-span-2'} bg-pine p-8 md:p-10 group cursor-pointer relative overflow-hidden min-h-[280px] flex flex-col justify-between`}>
       <motion.div aria-hidden className="absolute inset-0 bg-signal" initial={false}
         animate={{ y: hover ? '0%' : '101%' }} transition={{ duration: 0.55, ease: [0.7, 0, 0.2, 1] }} />
       <div className={`relative z-10 flex items-center justify-between font-mono2 text-[11px] tracking-[0.3em] uppercase transition-colors ${hover ? 'text-pine2' : 'text-bone/45'}`}>
@@ -383,6 +371,21 @@ function Footer() {
 }
 
 function App() {
+  // Removing the trust-bar section shortened the document, so every pinned /
+  // scrubbed ScrollTrigger below About Us sits at a new offset. Positions are
+  // measured once on mount; this recalculates them after the first paint
+  // (and again after fonts settle) so the EngagementModel pin lands correctly.
+  useEffect(() => {
+    let cancelled = false
+    let raf = 0
+    import('gsap/ScrollTrigger').then(({ ScrollTrigger }) => {
+      if (cancelled) return
+      raf = requestAnimationFrame(() => ScrollTrigger.refresh())
+      document.fonts?.ready?.then(() => { if (!cancelled) ScrollTrigger.refresh() })
+    })
+    return () => { cancelled = true; if (raf) cancelAnimationFrame(raf) }
+  }, [])
+
   return (
     <>
       <LenisProvider />
@@ -392,7 +395,6 @@ function App() {
       <main>
         <Hero />
         <AboutUs />
-        <TrustBar />
         <Services />
         <Impact />
         <WhyChooseUs />

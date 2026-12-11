@@ -48,13 +48,21 @@ function istTimestamp() {
  * added to the UI and no value is collected that the forms did not already
  * validate.
  */
+// Short key -> full service title, for the email body.
+const titleFor = (key) => SERVICES.find((s) => s.k === key)?.t || key
+
 export function buildPayload(form, values) {
   const name = (values.name || '').trim()
   const company = (values.company || '').trim()
   const phone = (values.phone || '').trim()
   const message = (values.message || '').trim()
-  // Store the short key, email the full service title.
-  const service = SERVICES.find((s) => s.k === values.service)?.t || values.service || '—'
+
+  // The popup is a multi-select (an array of keys); the footer form stays a
+  // single select (one key). Either way the email carries full titles.
+  const selected = Array.isArray(values.services) ? values.services : []
+  const serviceRow = form === 'briefing'
+    ? { 'Services requested': selected.map(titleFor).join(', ') || '—' }
+    : { 'Service requested': values.service ? titleFor(values.service) : '—' }
 
   return {
     _subject: SUBJECT[form](company || name || 'Unknown'),
@@ -66,10 +74,10 @@ export function buildPayload(form, values) {
     Company: company,
     Email: (values.email || '').trim(),
     Phone: phone || 'Not provided',
-    'Service requested': service,
-    // Popup has no message field at all; the footer's is optional, so an
-    // empty one is omitted rather than emailed as a blank row.
-    ...(form === 'contact' && message ? { Message: message } : {}),
+    ...serviceRow,
+    // Optional in both forms, so an empty one is omitted rather than emailed
+    // as a blank row.
+    ...(message ? { Message: message } : {}),
     Submitted: istTimestamp(),
   }
 }

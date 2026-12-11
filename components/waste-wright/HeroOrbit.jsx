@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Recycle, ShieldCheck, BatteryCharging, Leaf, Disc, ClipboardCheck, X } from 'lucide-react'
+import { Cpu, BatteryCharging, Recycle, Disc, ClipboardCheck, X } from 'lucide-react'
 import { SERVICES } from './servicesData'
 
 /* ================================================================ */
@@ -11,21 +11,16 @@ import { SERVICES } from './servicesData'
 /*  the empty space beside the headline. Single clean/shiny WW mark  */
 /*  (no stacked "block" layers) with a soft backlit glow + a         */
 /*  specular sweep, ringed by a visible elliptical orbit track that  */
-/*  six glass "chips" travel on via genuine cos/sin motion (not a    */
-/*  fixed CSS circle) — scaling / brightening as they pass in front  */
-/*  of the mark, dimming as they pass behind it.                     */
+/*  one glass "chip" per service travels on via genuine cos/sin      */
+/*  motion (not a fixed CSS circle) — scaling / brightening as they  */
+/*  pass in front of the mark, dimming as they pass behind it.       */
 /* ================================================================ */
 
-const CAPTIONS = [
-  'Plastic EPR',
-  'Plastic Compliance',
-  'Battery EPR',
-  'Environmental Consultancy',
-  'Waste Tyres',
-  'Audit Support',
-]
-const ICONS = [Recycle, ShieldCheck, BatteryCharging, Leaf, Disc, ClipboardCheck]
-const BASE_ANGLES = [0, 60, 120, 180, 240, 300].map((d) => (d * Math.PI) / 180)
+// One icon per SERVICES entry, in the same order.
+const ICONS = [Cpu, BatteryCharging, Recycle, Disc, ClipboardCheck]
+// Evenly spaced around the ellipse, derived from the service list so the
+// orbit can never fall out of step with servicesData.js again.
+const BASE_ANGLES = SERVICES.map((_, i) => (i * 2 * Math.PI) / SERVICES.length)
 const SPEED = 0.00026 // radians / ms
 
 export default function HeroOrbit() {
@@ -115,7 +110,9 @@ export default function HeroOrbit() {
       const scale = 0.58 + t * 0.62
       const opacity = 0.38 + t * 0.62
       const z = depth > 0 ? 30 : 4
-      return { i, x, y, scale, opacity, z, caption: CAPTIONS[i], service: SERVICES[i], Icon: ICONS[i] }
+      // The caption is the service's own short category tag, so the chip
+      // label and the service card's tag are always the same string.
+      return { i, x, y, scale, opacity, z, caption: SERVICES[i].k, service: SERVICES[i], Icon: ICONS[i] }
     })
   }, [angle, reduced, radius])
 
