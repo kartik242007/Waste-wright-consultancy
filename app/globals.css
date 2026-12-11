@@ -126,7 +126,7 @@
     background-size: calc(100%/12) 100%;
   }
   .scrollbar-none::-webkit-scrollbar { display: none; }
-  .scrollbar-none { scrollbar-width: none; }
+  .scrollbar-none { scrollbar-width: none; -ms-overflow-style: none; }
 }
 
 @keyframes sheen {

@@ -203,7 +203,7 @@ export default function AboutUs() {
   const chips = [
     'Founded in 2024',
     'Pan India',
-    'Six practice areas',
+    'Five practice areas',
   ]
 
   return (
@@ -220,11 +220,18 @@ export default function AboutUs() {
             <div data-au-reveal className="flex items-center gap-3 text-[13px] tracking-[0.35em] uppercase text-signal font-mono2 font-semibold mb-6">
               <span className="inline-block w-8 h-px bg-signal" /> 01 · About Us
             </div>
-            <h2 data-au-reveal className="font-editorial text-display-lg font-semibold text-balance">
-              We do the parts of waste management <span className="italic text-bone/60">most firms won't.</span>
+            {/* Two-tone treatment unchanged. The new wording is longer than the
+                old line, so the scale is capped a notch under `display-lg`'s
+                4rem to hold the heading at four lines and keep the chart
+                vertically balanced beside it. */}
+            <h2 data-au-reveal className="font-editorial font-semibold text-balance text-[clamp(2rem,3.6vw,3.4rem)] leading-[1.06] tracking-[-0.02em]">
+              Simplifying E-Waste Compliance. <span className="italic text-bone/60">Strengthening Sustainable Businesses.</span>
             </h2>
-            <p data-au-reveal className="mt-8 max-w-xl text-[16px] leading-[1.7] text-bone/70">
-              Waste Wright Consultancy is an Indian circular-economy and waste-diagnostics consultancy. We audit, design, and implement — from CPCB and state pollution-control-board compliance to full material recovery — for manufacturers, municipal bodies, and enterprises across India.
+            <p data-au-reveal className="mt-6 max-w-xl text-[18px] sm:text-[19px] font-medium leading-[1.5] text-bone/85">
+              Your Trusted Partner for CPCB Registration, EPR Compliance &amp; Recycling Solutions.
+            </p>
+            <p data-au-reveal className="mt-6 max-w-xl text-[16px] leading-[1.7] text-bone/70">
+              We provide end-to-end consultancy for CPCB and State Pollution Control Board registrations, regulatory compliance, EPR documentation, environmental audits, and recycling plant setup. From initial registration to operational compliance, we help Recyclers, Manufacturers, and Refurbishers navigate regulatory requirements with confidence and build sustainable, compliant businesses across India.
             </p>
 
             <div data-au-reveal className="mt-10 flex flex-wrap gap-3">

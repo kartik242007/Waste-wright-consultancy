@@ -35,6 +35,11 @@ export function validateRequired(value, message) {
   return (value || '').trim() ? '' : message
 }
 
+/** At least one box ticked in a checkbox group. */
+export function validateAtLeastOne(list, message) {
+  return Array.isArray(list) && list.length > 0 ? '' : message
+}
+
 /**
  * `validate` is a pure (values) => { field: errorString } function defined
  * at module scope by each form. Errors recompute every render, so a field
@@ -56,9 +61,15 @@ export function useFormValidation(values, validate) {
     // try to submit. (The dialog autofocuses its first input, so without this
     // the popup flagged "Enter your name" before the user touched anything.)
     // Submit stays disabled either way.
-    errorFor: (k) => {
-      const typedAndBlurred = touched[k] && String(values[k] ?? '').trim() !== ''
-      return typedAndBlurred || submitAttempted ? errors[k] || '' : ''
+    //
+    // `eager` is for a checkbox group, where "typed something" has no meaning:
+    // once the user has touched the group at all, emptying it is a deliberate
+    // act and should be flagged straight away rather than held until submit.
+    errorFor: (k, { eager = false } = {}) => {
+      const interacted = eager
+        ? touched[k]
+        : touched[k] && String(values[k] ?? '').trim() !== ''
+      return interacted || submitAttempted ? errors[k] || '' : ''
     },
     blurHandler: (k) => () => setTouched((t) => (t[k] ? t : { ...t, [k]: true })),
     markSubmitted: () => setSubmitAttempted(true),
