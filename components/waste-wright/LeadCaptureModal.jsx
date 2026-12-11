@@ -151,8 +151,20 @@ export default function LeadCaptureModal() {
       {/* The form is taller now (five checkboxes + a message box), so the
           dialog is capped at 90dvh and scrolls internally — the submit button
           stays reachable on a short phone. Radix's own open/close transition
-          classes are untouched. */}
-      <DialogContent className="max-w-lg w-[92vw] max-h-[90dvh] overflow-y-auto overscroll-contain border-none bg-transparent shadow-none p-0 rounded-2xl">
+          classes are untouched.
+
+          `data-lenis-prevent` is essential, not cosmetic: Lenis listens for
+          wheel/touch globally and drives the *page* with them, so without it a
+          trackpad gesture over the dialog was being handed to the (Radix-
+          locked) page behind and the dialog never moved — leaving the
+          scrollbar as the only way to scroll. The attribute makes Lenis skip
+          events originating inside here so the browser scrolls it natively.
+          `scrollbar-none` then hides the bar itself, which is no longer the
+          only affordance. */}
+      <DialogContent
+        data-lenis-prevent
+        className="max-w-lg w-[92vw] max-h-[90dvh] overflow-y-auto overscroll-contain scrollbar-none border-none bg-transparent shadow-none p-0 rounded-2xl"
+      >
         <DialogTitle className="sr-only">Request a briefing with Waste Wright Consultancy</DialogTitle>
         <div
           className="relative rounded-2xl border border-bone/15 p-8 md:p-10 overflow-hidden"
